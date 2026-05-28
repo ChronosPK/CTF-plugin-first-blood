@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>First Blood — Discord Notifications</h1>
+	</div>
+</div>
+<div class="container">
+	<div class="row justify-content-center">
+		<div class="col-md-8">
+
+			{% if errors is defined %}
+				{% for error in errors %}
+				<div class="alert alert-danger alert-dismissable" role="alert">
+					{{ error }}
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				{% endfor %}
+			{% endif %}
+
+			{% if success is defined %}
+			<div class="alert alert-success alert-dismissable" role="alert">
+				{{ success }}
+				<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			{% endif %}
+
+			<div class="card">
+				<div class="card-header">Discord Webhook</div>
+				<div class="card-body">
+					<form method="POST" autocomplete="off">
+
+						<div class="form-group">
+							<label>Enable First Blood Notifications</label>
+							<select class="form-control" name="discord_notifier">
+								<option value="true" {% if config.get("discord_notifier") == "true" %}selected{% endif %}>Enabled</option>
+								<option value="false" {% if config.get("discord_notifier") != "true" %}selected{% endif %}>Disabled</option>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label>Discord Webhook URL</label>
+							<input type="text" class="form-control" name="discord_webhook_url"
+							       placeholder="https://discord.com/api/webhooks/..."
+							       value="{{ config.get('discord_webhook_url', '') }}">
+							<small class="form-text text-muted">
+								Create a webhook in your Discord server under channel Settings → Integrations → Webhooks.
+							</small>
+						</div>
+
+						<input type="hidden" value="{{ Session.nonce }}" name="nonce">
+						<button type="submit" class="btn btn-primary float-right">Save</button>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mt-4">
+				<div class="card-header">Notification Preview</div>
+				<div class="card-body text-muted" style="font-size:0.88rem; line-height:1.6;">
+					When a challenge receives its first solve, a Discord embed is posted with:
+					<ul class="mt-2">
+						<li>Solver name (or team name in team mode)</li>
+						<li>Challenge name and category</li>
+						<li>Challenge point value</li>
+						<li>Solver's current rank and total score</li>
+					</ul>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>
+{% endblock %}
